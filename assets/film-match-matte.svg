@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <filter id="soft-edge" x="-20%" y="-30%" width="140%" height="160%">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+  </defs>
+  <path fill="white" filter="url(#soft-edge)"
+    d="M -180,-150 H 1780 V 445
+       L 1600,423 1538,407 1360,364 1200,333 1050,298 992,318 896,407
+       800,432 720,438 624,445 480,473 320,485 160,487 0,477 -180,460 Z"/>
+</svg>
