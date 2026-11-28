@@ -262,47 +262,47 @@
       </div>
     </section>
 
-    <!-- ACT 5 · Confidence. Pointer and keyboard; the process film plays once. -->
+    <!-- ACT 5 · Confidence. The folder follows the step in view. -->
     <section class="act act--paper act--process" id="process" data-sc-act="flow" aria-labelledby="process-h">
       <div class="process">
-        <div class="process__copy">
-          <h2 id="process-h" class="h2">What happens next.</h2>
+        <h2 id="process-h" class="h2">What happens next.</h2>
+        <div class="process__layout">
+          <figure class="process__viewer">
+            <div class="folder" id="folder" data-step="0">
+              <video class="folder__film" data-src="assets/process-intro.mp4" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <div class="folder__positioner" aria-hidden="true">
+                <div class="folder__model">
+                  <span class="folder__back"></span>
+                  <span class="folder__page" data-page="2"><b>Understand your options</b></span>
+                  <span class="folder__page" data-page="1"><b>Speak to our team</b></span>
+                  <span class="folder__page" data-page="0"><b>Tell us what happened</b></span>
+                  <span class="folder__front"></span>
+                </div>
+              </div>
+            </div>
+            <figcaption class="folder__controls" hidden>
+              <label class="folder__turn" for="folder-turn">
+                <span>Rotate folder</span>
+                <input id="folder-turn" type="range" min="-32" max="32" value="0" step="1" aria-controls="folder">
+              </label>
+              <button class="folder__replay" type="button" aria-controls="folder">Play intro</button>
+            </figcaption>
+          </figure>
           <ol class="steps" id="steps">
-            <li><button type="button" class="step" aria-pressed="true" aria-controls="folder" data-step="0">
+            <li><button type="button" class="step" aria-pressed="true" aria-controls="folder" data-step="0" disabled>
               <span class="step__n" aria-hidden="true">1</span>
               <span class="step__t">Tell us what happened</span>
               <span class="step__d">Send a WhatsApp, call, or use the contact page. A few lines is enough.</span></button></li>
-            <li><button type="button" class="step" aria-pressed="false" aria-controls="folder" data-step="1">
+            <li><button type="button" class="step" aria-pressed="false" aria-controls="folder" data-step="1" disabled>
               <span class="step__n" aria-hidden="true">2</span>
               <span class="step__t">Speak to our team</span>
               <span class="step__d">We get in touch about a first conversation and say if there is anything to bring.</span></button></li>
-            <li><button type="button" class="step" aria-pressed="false" aria-controls="folder" data-step="2">
+            <li><button type="button" class="step" aria-pressed="false" aria-controls="folder" data-step="2" disabled>
               <span class="step__n" aria-hidden="true">3</span>
               <span class="step__t">Understand your options</span>
               <span class="step__d">We explain which options may be open to you and what the next step involves.</span></button></li>
           </ol>
         </div>
-        <figure class="process__viewer">
-          <div class="folder" id="folder" data-step="0">
-            <video class="folder__film" data-src="assets/process-intro.mp4" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-            <div class="folder__positioner" aria-hidden="true">
-              <div class="folder__model">
-                <span class="folder__back"></span>
-                <span class="folder__page" data-page="2"><b>Understand your options</b></span>
-                <span class="folder__page" data-page="1"><b>Speak to our team</b></span>
-                <span class="folder__page" data-page="0"><b>Tell us what happened</b></span>
-                <span class="folder__front"></span>
-              </div>
-            </div>
-          </div>
-          <figcaption class="folder__controls" hidden>
-            <label class="folder__turn" for="folder-turn">
-              <span>Rotate folder</span>
-              <input id="folder-turn" type="range" min="-32" max="32" value="0" step="1" aria-controls="folder">
-            </label>
-            <button class="folder__replay" type="button" aria-controls="folder">Replay intro</button>
-          </figcaption>
-        </figure>
       </div>
     </section>
 

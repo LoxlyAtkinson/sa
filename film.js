@@ -165,24 +165,30 @@
   }, { threshold: .98 }).observe(phoneContent);
   window.addEventListener('scroll', requestPhoneExchange, { passive: true });
 
-  /* 5 · The opening film hands off to the same folder, now in the visitor's hands. */
+  /* 5 · The held folder follows the step that reaches the reading area. */
   const process = $("#process");
+  const processViewer = $(".process__viewer", process);
+  const compactProcess = matchMedia("(max-width: 860px)");
   const folder = $("#folder", process);
   const processFilm = $(".folder__film", folder);
   const folderControls = $(".folder__controls", process);
   const turn = $("#folder-turn", process);
   const replay = $(".folder__replay", process);
   const steps = $$(".step", process);
-  let introAttempted = false;
+  let processFrame = 0;
+  let readingStep = 0;
+  let introRequest = null;
+  let introPlayed = false;
   let introActive = false;
   let drag = null;
 
   const updateProcessControl = () => {
     replay.hidden = reduce.matches || Boolean(processFilm.error);
-    replay.textContent = introActive ? "Skip intro" : "Replay intro";
+    replay.textContent = introActive ? "Skip intro" : introPlayed ? "Replay intro" : "Play intro";
   };
   const showModel = () => {
     introActive = false;
+    introRequest = null;
     processFilm.pause();
     folder.classList.remove("is-playing");
     updateProcessControl();
@@ -199,58 +205,114 @@
   };
   const playIntro = () => {
     if (reduce.matches || processFilm.error) return;
-    introAttempted = true;
     introActive = true;
-    selectStep(steps[0]);
-    turnFolder(0);
     updateProcessControl();
     load(processFilm);
     processFilm.currentTime = 0;
-    processFilm.play().catch(showModel);
+    const request = processFilm.play();
+    introRequest = request;
+    request.catch(() => {
+      if (introRequest === request) showModel();
+    });
   };
+
+  function processStepInView(headerBottom) {
+    const readerTop = compactProcess.matches ?
+      Math.max(headerBottom, Math.min(innerHeight, processViewer.getBoundingClientRect().bottom)) : headerBottom;
+    const readerRatio = compactProcess.matches ? .52 : .56;
+    const readerLine = readerTop + (innerHeight - readerTop) * readerRatio;
+    const nextStep = steps.findLastIndex((step) => {
+      const bounds = step.getBoundingClientRect();
+      return bounds.top + bounds.height / 2 <= readerLine;
+    });
+    return Math.max(0, nextStep);
+  }
+
+  function updateProcessStory() {
+    processFrame = 0;
+    if (reduce.matches) return;
+    const chapter = process.getBoundingClientRect();
+    const headerBottom = bar.getBoundingClientRect().bottom;
+    if (chapter.top >= innerHeight || chapter.bottom <= headerBottom) return;
+    const next = processStepInView(headerBottom);
+    if (next === readingStep) return;
+    readingStep = next;
+    if (introActive) showModel();
+    selectStep(steps[readingStep]);
+  }
+
+  function requestProcessStory() {
+    if (!processFrame) processFrame = requestAnimationFrame(updateProcessStory);
+  }
+
+  function exposeProcessStep(step) {
+    if (reduce.matches || !compactProcess.matches) return;
+    const card = step.getBoundingClientRect();
+    const viewer = processViewer.getBoundingClientRect();
+    if (card.top >= viewer.bottom + 8 && card.bottom <= innerHeight - 8) return;
+    const stickyTop = parseFloat(getComputedStyle(processViewer).top);
+    const readingTop = Math.min(stickyTop + viewer.height + 8, innerHeight - card.height - 8);
+    window.scrollBy({ top: card.top - readingTop, behavior: "instant" });
+  }
+
+  function exposeProcessFocus(control) {
+    if (control.matches(".step") && compactProcess.matches && !reduce.matches) {
+      exposeProcessStep(control);
+      return;
+    }
+    const bounds = control.getBoundingClientRect();
+    const visibleTop = bar.getBoundingClientRect().bottom + 8;
+    const visibleBottom = innerHeight - 8;
+    const shift = Math.min(0, bounds.top - visibleTop) + Math.max(0, bounds.bottom - visibleBottom);
+    // An instant scroll also clears a pending native scroll when the control already fits.
+    window.scrollBy({ top: shift, behavior: "instant" });
+  }
+
+  function setProcessMotion() {
+    process.classList.toggle("is-scroll-led", !reduce.matches);
+    if (reduce.matches) showModel();
+    readingStep = -1;
+    updateProcessControl();
+    requestProcessStory();
+  }
 
   folderControls.hidden = false;
   folder.classList.add("is-interactive");
+  steps.forEach((step) => { step.disabled = false; });
   turnFolder(0);
-  updateProcessControl();
-  const processSeen = new IntersectionObserver(([entry]) => {
-    if (entry.intersectionRatio < 0.45) {
-      if (introActive) {
-        // An anchor jump can cross the stage before the first frame arrives.
-        if (processFilm.currentTime < 0.25) introAttempted = false;
-        showModel();
-      }
-      return;
-    }
-    if (!introAttempted) playIntro();
-  }, { threshold: 0.45 });
-  processSeen.observe(folder);
+  setProcessMotion();
+  window.addEventListener("scroll", requestProcessStory, { passive: true });
+  window.addEventListener("resize", requestProcessStory, { passive: true });
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting && introActive) showModel();
+  }).observe(folder);
   processFilm.addEventListener("playing", () => {
-    if (introActive) folder.classList.add("is-playing");
-  });
-  // Match the raised-sheet cues from the HyperFrames composition.
-  const introStepCues = [[5.78, 0], [4.13, 2], [2.51, 1], [0, 0]];
-  processFilm.addEventListener("timeupdate", () => {
-    if (!introActive) return;
-    const [, step] = introStepCues.find(([time]) => processFilm.currentTime >= time);
-    if (folder.dataset.step !== String(step)) selectStep(steps[step]);
+    if (introActive) {
+      introPlayed = true;
+      folder.classList.add("is-playing");
+    }
   });
   processFilm.addEventListener("ended", showModel);
   processFilm.addEventListener("error", showModel);
-  reduce.addEventListener("change", () => {
-    if (reduce.matches) showModel();
-    updateProcessControl();
-  });
+  reduce.addEventListener("change", setProcessMotion);
   replay.addEventListener("click", () => {
     if (introActive) showModel(); else playIntro();
   });
   steps.forEach((step) => step.addEventListener("click", () => {
-    introAttempted = true;
     showModel();
+    if (step.matches(":focus-visible")) exposeProcessFocus(step);
+    else exposeProcessStep(step);
+    readingStep = processStepInView(bar.getBoundingClientRect().bottom);
     selectStep(step);
   }));
+  process.addEventListener("focusin", (event) => {
+    const control = event.target;
+    if (!control.matches(":focus-visible")) return;
+    requestAnimationFrame(() => {
+      if (document.activeElement === control) exposeProcessFocus(control);
+    });
+  });
   turn.addEventListener("input", () => {
-    introAttempted = true;
     showModel();
     turnFolder(Number(turn.value));
   });
@@ -264,7 +326,6 @@
     const delta = event.clientX - drag.x;
     if (!folder.classList.contains("is-dragging")) {
       if (Math.abs(delta) < 5) return;
-      introAttempted = true;
       showModel();
       folder.classList.add("is-dragging");
     }
