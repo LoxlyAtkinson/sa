@@ -91,6 +91,7 @@
   phoneDraft.parentElement.dataset.fullDraft = fullDraft;
   const exchangeEnd = 3.28;
   let phoneFrame = 0;
+  let phonePlaybackTimer = 0;
   let phoneTime = 0;
   let draftLength = fullDraft.length;
 
@@ -114,8 +115,18 @@
 
   function settlePhoneExchange() {
     cancelAnimationFrame(phoneFrame);
+    window.clearTimeout(phonePlaybackTimer);
     phoneFrame = 0;
     paintPhoneExchange(Infinity);
+  }
+
+  function watchPhonePlayback(previousTime = phoneClip.currentTime) {
+    if (phoneTime >= exchangeEnd || reduce.matches) return;
+    phonePlaybackTimer = window.setTimeout(() => {
+      if (phoneTime >= exchangeEnd || reduce.matches) return;
+      if (phoneClip.currentTime - previousTime < .05) settlePhoneExchange();
+      else watchPhonePlayback();
+    }, 2200);
   }
 
   function requestPhoneExchange() {
@@ -149,6 +160,7 @@
     if (entry.intersectionRatio < .98 || reduce.matches || phoneClip.dataset.played) return;
     phoneClip.dataset.played = '1';
     load(phoneClip);
+    watchPhonePlayback();
     phoneClip.play().then(() => phoneClip.classList.add('is-on')).catch(settlePhoneExchange);
   }, { threshold: .98 }).observe(phoneContent);
   window.addEventListener('scroll', requestPhoneExchange, { passive: true });
