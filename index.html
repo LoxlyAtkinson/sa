@@ -183,25 +183,28 @@
     <!-- ACT 4 · Reassurance. THE PEAK. Scrub across the match cut. -->
     <section class="act act--film act--peak" id="team" data-sc-act="scrub" data-sc-span="2.8" data-sc-dwell="0.35" aria-labelledby="peak-h">
       <div class="stage" data-sc-stage data-place="home">
-        <div class="match-picture" aria-hidden="true">
-          <div class="match-room" data-angle="home">
-            <img src="assets/film-match.webp" width="1920" height="1080" alt="" loading="lazy">
-            <video muted playsinline preload="auto" tabindex="-1"></video>
+        <div class="peak__frame">
+          <div class="peak__copy">
+            <h2 id="peak-h" class="peak__h">From your table to ours</h2>
+            <p class="peak__p" data-place-caption="home">Gather the notes and papers you already have.</p>
+            <p class="peak__p" data-place-caption="transfer" hidden>Bring your notes and papers to your first conversation.</p>
+            <p class="peak__p" data-place-caption="office" hidden>We’ll go through them with you and talk about your next step.</p>
           </div>
-          <div class="match-room match-room--office" data-angle="office">
-            <img src="assets/film-match-office.webp" width="1280" height="720" alt="" loading="lazy">
-            <video muted playsinline preload="auto" tabindex="-1"></video>
+          <div class="match-picture" aria-hidden="true">
+            <div class="match-room" data-angle="home">
+              <img src="assets/film-match.webp" width="1920" height="1080" alt="" loading="lazy">
+              <video muted playsinline preload="auto" tabindex="-1"></video>
+              <img class="match-establishing" src="assets/kitchen.webp" width="1672" height="941" alt="" loading="lazy">
+            </div>
+            <div class="match-room match-room--office" data-angle="office">
+              <img src="assets/film-match-office.webp" width="1280" height="720" alt="" loading="lazy">
+              <video muted playsinline preload="auto" tabindex="-1"></video>
+            </div>
           </div>
-        </div>
-        <div class="peak__scrim" aria-hidden="true"></div>
-        <div class="peak__locations" role="group" aria-label="Film location" hidden>
-          <button type="button" data-location="home" aria-pressed="true">At home</button>
-          <button type="button" data-location="office" aria-pressed="false">At Simpsons</button>
-        </div>
-        <div class="peak__copy">
-          <h2 id="peak-h" class="peak__h">From your table to ours</h2>
-          <p class="peak__p" data-place-caption="home">Gather the notes and papers you already have.</p>
-          <p class="peak__p" data-place-caption="office" hidden>We’ll go through them with you and talk about your next step.</p>
+          <div class="peak__locations" role="group" aria-label="Film location" hidden>
+            <button type="button" data-location="home" aria-pressed="true">At home</button>
+            <button type="button" data-location="office" aria-pressed="false">At Simpsons</button>
+          </div>
         </div>
       </div>
     </section>

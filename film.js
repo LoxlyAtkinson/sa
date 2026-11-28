@@ -253,6 +253,7 @@
      takes and a seam sampled from the moving edge of the home folder. */
   const matchAct = $('#team');
   const matchStage = $('[data-sc-stage]', matchAct);
+  const matchHeader = $('#bar');
   const matchPicture = $('.match-picture', matchStage);
   const homeAngle = $('[data-angle="home"] video', matchStage);
   const officeAngle = $('[data-angle="office"] video', matchStage);
@@ -260,6 +261,7 @@
   const matchButtons = $$('[data-location]', matchLocations);
   const matchCaptions = $$('[data-place-caption]', matchStage);
   const matchSources = window.SimpsonsChapteredFilm.match;
+  const compactMatch = matchMedia('(max-width: 860px)');
   const clamp = (value) => Math.min(1, Math.max(0, value));
   const smooth = (value) => {
     const part = clamp(value);
@@ -291,6 +293,7 @@
   }
 
   function paintMatch(progress) {
+    matchStage.toggleAttribute('data-close-up', progress >= .135);
     const time = progress * matchLength;
     const officeTime = time - matchSources.overlapStart;
     const phase = clamp(officeTime /
@@ -332,9 +335,7 @@
     // Follow the moving front edge while it still fits in the outgoing frame.
     const lip = .927 + .038 * phase;
     const visibleLip = clamp((lip * projectedWidth - excess * homeCrop) / width);
-    const enter = smooth(phase / .46);
-    const exit = smooth((phase - .67) / .33);
-    const edge = moving ? visibleLip * enter * (1 - exit) + exit : Number(phase >= .5);
+    const edge = moving ? phase * (visibleLip + phase * (1 - visibleLip)) : Number(phase >= .5);
     matchStage.style.setProperty('--room-edge', (edge * 100).toFixed(2) + '%');
     const cutting = edge > 0 && edge < 1;
     if (cutting) {
@@ -344,7 +345,7 @@
       matchStage.style.setProperty('--matte-size', projectedWidth.toFixed(1) + 'px ' + projectedHeight.toFixed(1) + 'px');
       matchStage.style.setProperty('--matte-position', (-left).toFixed(1) + 'px ' + (-top).toFixed(1) + 'px');
     }
-    const place = edge >= 1 ? 'office' : 'home';
+    const place = cutting ? 'transfer' : edge >= 1 ? 'office' : 'home';
     if (place !== matchStage.dataset.place) {
       matchStage.dataset.place = place;
       matchButtons.forEach((button) => {
@@ -367,10 +368,19 @@
     const lead = stageBounds.height * .18;
     const travel = Math.max(1, bounds.height - stageBounds.height);
     const timeline = clamp((lead - bounds.top) / (travel + lead));
-    const captionHold = reduce.matches ? 0 : Math.min(stageBounds.height * .42, Math.max(0, -stageBounds.top));
-    matchStage.style.setProperty('--caption-hold', captionHold.toFixed(1) + 'px');
+    const leaving = reduce.matches ? 0 : Math.max(0, -stageBounds.top);
+    matchStage.style.setProperty('--frame-hold', (leaving / 2).toFixed(1) + 'px');
+    if (leaving) {
+      const visibleHeight = stageBounds.bottom - matchHeader.getBoundingClientRect().bottom;
+      const spaceForCopy = compactMatch.matches ? 205 : 40;
+      const minimumWidth = compactMatch.matches ? 230 : 570;
+      const filmWidth = Math.max(minimumWidth, (visibleHeight - spaceForCopy) * 16 / 9);
+      matchStage.style.setProperty('--film-width-limit', filmWidth.toFixed(1) + 'px');
+    } else {
+      matchStage.style.removeProperty('--film-width-limit');
+    }
     let target = timeline;
-    if (manualPlace) target = manualPlace === 'office' ? .62 : .12;
+    if (manualPlace) target = manualPlace === 'office' ? .62 : .05;
     else if (reduce.matches) target = 0;
     matchProgress += (target - matchProgress) * (manualPlace || reduce.matches ? 1 : .24);
     if (Math.abs(matchProgress - target) < .004) matchProgress = target;
@@ -409,10 +419,23 @@
   new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting) loadMatch();
   }, { rootMargin: '1250px 0px' }).observe(matchAct);
-  window.addEventListener('scroll', () => {
-    if (!reduce.matches) manualPlace = '';
-    requestMatch();
-  }, { passive: true });
+  function resumeMatchOnScroll() {
+    if (!reduce.matches && manualPlace) {
+      manualPlace = '';
+      requestMatch();
+    }
+  }
+  window.addEventListener('wheel', resumeMatchOnScroll, { passive: true });
+  window.addEventListener('touchmove', resumeMatchOnScroll, { passive: true });
+  window.addEventListener('hashchange', resumeMatchOnScroll);
+  const matchScrollKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']);
+  window.addEventListener('keydown', (event) => {
+    if (matchScrollKeys.has(event.key) || (event.key === ' ' && event.target === document.body)) {
+      resumeMatchOnScroll();
+    }
+  });
+  // Focus can scroll to the team and back. Keep the selected take until deliberate navigation.
+  window.addEventListener('scroll', requestMatch, { passive: true });
   window.addEventListener('resize', requestMatch, { passive: true });
   reduce.addEventListener('change', () => {
     if (reduce.matches) manualPlace = '';
