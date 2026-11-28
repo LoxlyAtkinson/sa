@@ -77,8 +77,10 @@
   reduce.addEventListener("change", applyReduced);
   applyReduced();
 
-  /* The example copy follows the phone footage's playhead. The real CTA is
-     a regular link and the on-screen exchange never collects any input. */
+  /* Let the footage drive the example when the reader stops. During continuous
+     scroll, finish the exchange before the last part of the pinned view. */
+  const phoneScene = $('#pause');
+  const phoneStage = $('[data-sc-stage]', phoneScene);
   const phoneExchange = $('.pause__exchange');
   const phoneContent = $('.pause__content');
   const phoneDraft = $('[data-draft]', phoneExchange);
@@ -87,16 +89,19 @@
   const phoneTyping = $('.pause__typing', phoneExchange);
   const fullDraft = phoneDraft.textContent;
   phoneDraft.parentElement.dataset.fullDraft = fullDraft;
+  const exchangeEnd = 3.28;
   let phoneFrame = 0;
+  let phoneTime = 0;
   let draftLength = fullDraft.length;
 
   function paintPhoneExchange(time) {
+    phoneTime = time;
     const count = Math.floor(fullDraft.length * Math.min(1, Math.max(0, (time - .45) / 1.34)));
     let phase = 'settled';
     if (time < .27) phase = 'waiting';
     else if (time < 1.81) phase = 'typing';
-    else if (time < 3.28) phase = 'replying';
-    phoneExchange.dataset.exchange = phase;
+    else if (time < exchangeEnd) phase = 'replying';
+    if (phoneExchange.dataset.exchange !== phase) phoneExchange.dataset.exchange = phase;
     phoneExchange.toggleAttribute('inert', phase === 'waiting');
     if (draftLength !== count) {
       draftLength = count;
@@ -109,19 +114,32 @@
 
   function settlePhoneExchange() {
     cancelAnimationFrame(phoneFrame);
+    phoneFrame = 0;
     paintPhoneExchange(Infinity);
   }
 
+  function requestPhoneExchange() {
+    if (!phoneFrame && phoneTime < exchangeEnd && !reduce.matches) {
+      phoneFrame = requestAnimationFrame(animatePhoneExchange);
+    }
+  }
+
   function animatePhoneExchange() {
-    paintPhoneExchange(phoneClip.currentTime);
-    if (!phoneClip.paused && !phoneClip.ended && !reduce.matches) phoneFrame = requestAnimationFrame(animatePhoneExchange);
+    phoneFrame = 0;
+    const { top, height } = phoneScene.getBoundingClientRect();
+    const travel = Math.max(0, height - phoneStage.clientHeight);
+    if (travel && top < -travel) {
+      settlePhoneExchange();
+      return;
+    }
+    const scrollTime = travel ? Math.min(1, Math.max(0, -top) / (travel * .73)) * exchangeEnd : 0;
+    const visibleTime = Math.max(phoneTime, phoneClip.currentTime, scrollTime);
+    if (visibleTime > phoneTime) paintPhoneExchange(visibleTime);
+    if (!phoneClip.paused && !phoneClip.ended) requestPhoneExchange();
   }
 
   if (!reduce.matches) paintPhoneExchange(0);
-  phoneClip.addEventListener('playing', () => {
-    cancelAnimationFrame(phoneFrame);
-    if (!reduce.matches) animatePhoneExchange();
-  });
+  phoneClip.addEventListener('playing', requestPhoneExchange);
   phoneClip.addEventListener('ended', settlePhoneExchange);
   phoneClip.addEventListener('error', settlePhoneExchange);
   reduce.addEventListener('change', () => {
@@ -133,11 +151,7 @@
     load(phoneClip);
     phoneClip.play().then(() => phoneClip.classList.add('is-on')).catch(settlePhoneExchange);
   }, { threshold: .98 }).observe(phoneContent);
-  window.addEventListener('scroll', () => {
-    if (phoneClip.dataset.played || phoneExchange.dataset.exchange !== 'waiting') return;
-    const { top, bottom } = phoneContent.getBoundingClientRect();
-    if (top < bar.clientHeight - 4 && bottom > bar.clientHeight) settlePhoneExchange();
-  }, { passive: true });
+  window.addEventListener('scroll', requestPhoneExchange, { passive: true });
 
   /* 5 · The opening film hands off to the same folder, now in the visitor's hands. */
   const process = $("#process");

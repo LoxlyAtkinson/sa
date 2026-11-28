@@ -444,8 +444,8 @@ html:has(#pause:target, #team:target) { scroll-behavior: auto; }
 .pause__p { font-size: var(--t-lede); color: var(--film-soft); }
 .pause__exchange {
   position: relative;
-  align-self: start;
-  margin: clamp(2rem, 7.2vh, 5rem) .55rem 0 0;
+  align-self: center;
+  margin: 0 .55rem 0 0;
   border: 1px solid rgb(231 195 130 / .68);
   border-radius: .7rem;
   background: #F5EFE5;
