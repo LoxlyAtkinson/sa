@@ -90,6 +90,7 @@ h2 em, h1 em { color: var(--brass-on-paper); font-style: italic; }
 .navy h1 em, .navy h2 em { color: var(--brass); }
 .lede { font-size: clamp(1.05rem, 1rem + 0.4vw, 1.3rem); color: var(--ink-soft); max-width: 60ch; margin: 0 0 28px; }
 .navy .lede { color: var(--on-navy-soft); }
+.navy .sample { color: var(--on-navy-soft); font-size: 13px; }
 h3 { font-family: var(--font-display); font-size: 1rem; font-weight: 700; margin: 0 0 6px; letter-spacing: 0.01em; }
 p { margin: 0 0 12px; }
 
