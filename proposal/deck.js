@@ -116,7 +116,7 @@
     lbImg.hidden = true; lbImg.removeAttribute("src");
     lbVid.hidden = false;
     if (lbVid.getAttribute("src") !== src) { lbVid.poster = poster || ""; lbVid.src = src; }
-    lbCap.textContent = (cap || "") + (window.matchMedia("(max-width: 900px)").matches ? " Tap full screen ⛶ for the clearest view." : "");
+    lbCap.textContent = (cap || "") + (window.matchMedia("(max-width: 900px)").matches ? " Tap the full-screen button for the clearest view." : "");
     lb.classList.add("open");
     lb.scrollTop = 0;
     lbClose.focus();
