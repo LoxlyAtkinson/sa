@@ -11,6 +11,7 @@
   const lbImg = document.getElementById("lbImg");
   const lbCap = document.getElementById("lbCap");
   const lbClose = document.getElementById("lbClose");
+  const lbVid = document.getElementById("lbVid");
   let current = 0;
   let lastFocus = null;
 
@@ -102,6 +103,7 @@
         lbCap.textContent = (cap || "") + " · swipe sideways to see the whole screen";
       }
     };
+    lbVid.pause(); lbVid.hidden = true; lbImg.hidden = false;
     lbImg.src = src;
     lbImg.alt = cap || "Enlarged screen";
     lbCap.textContent = cap || "";
@@ -109,13 +111,28 @@
     lb.scrollTop = 0;
     lbClose.focus();
   }
+  function openVid(src, poster, cap) {
+    lastFocus = document.activeElement;
+    lbImg.hidden = true; lbImg.removeAttribute("src");
+    lbVid.hidden = false;
+    if (lbVid.getAttribute("src") !== src) { lbVid.poster = poster || ""; lbVid.src = src; }
+    lbCap.textContent = (cap || "") + (window.matchMedia("(max-width: 900px)").matches ? " Tap full screen ⛶ for the clearest view." : "");
+    lb.classList.add("open");
+    lb.scrollTop = 0;
+    lbClose.focus();
+    const p = lbVid.play(); if (p && p.catch) p.catch(() => {});
+  }
   function closeLb() {
     lb.classList.remove("open");
+    lbVid.pause();
     lbImg.removeAttribute("src");
     if (lastFocus) lastFocus.focus();
   }
   document.querySelectorAll("[data-zoom]").forEach((b) =>
     b.addEventListener("click", () => openLb(b.dataset.zoom, b.dataset.cap))
+  );
+  document.querySelectorAll("[data-video]").forEach((b) =>
+    b.addEventListener("click", () => openVid(b.dataset.video, b.dataset.poster, b.dataset.cap))
   );
   lbClose.addEventListener("click", closeLb);
   lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });

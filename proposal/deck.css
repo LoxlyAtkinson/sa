@@ -231,6 +231,8 @@ body.on-navy .nav-btn.next { color: var(--navy); }
 .lightbox.open { display: block; }
 .lightbox img { margin: 0 auto; max-width: min(1400px, 100%); border-radius: 6px; }
 .lightbox .close { position: fixed; top: 14px; right: 16px; min-height: 44px; padding: 0 16px; border-radius: var(--radius); border: 1px solid var(--brass); background: var(--navy); color: var(--brass); font-family: var(--font-display); font-weight: 700; cursor: pointer; }
+.lightbox video[hidden], .lightbox img[hidden] { display: none; }
+.lightbox video { display: block; margin: 0 auto; width: min(1400px, 100%, calc((100vh - 170px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 6px; background: #000; }
 .lightbox .lb-cap { color: var(--on-navy-soft); text-align: center; font-family: var(--font-display); font-size: 13px; margin: 0 0 14px; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
