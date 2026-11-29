@@ -181,7 +181,7 @@ p { margin: 0 0 12px; }
 /* timeline */
 .timeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: t; }
 .timeline .tile { position: relative; padding-top: 28px; }
-.timeline .tile::before { counter-increment: t; content: "Month " counter(t); position: absolute; top: -12px; left: 20px; background: var(--brass); color: var(--navy); font-family: var(--font-display); font-weight: 800; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: var(--radius); }
+.timeline .tile::before { counter-increment: t; content: "Phase " counter(t); position: absolute; top: -12px; left: 20px; background: var(--brass); color: var(--navy); font-family: var(--font-display); font-weight: 800; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: var(--radius); }
 .timeline ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink-soft); font-size: 15px; }
 .promise { margin-top: 22px; display: flex; gap: 12px; align-items: center; color: var(--ink-soft); font-size: 15px; }
 .promise b { color: var(--ink); }
