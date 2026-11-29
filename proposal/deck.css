@@ -264,3 +264,9 @@ body.on-navy .nav-btn.next { color: var(--navy); }
   .step, .step.is-active, .bar .fill, .progress span { transition: none; }
   .step { transform: none; }
 }
+
+@media (max-height: 500px) {
+  .lightbox { padding: 8px 16px; }
+  .lightbox .lb-cap { display: none; }
+  .lightbox video { width: min(100%, calc((100vh - 16px) * 16 / 9)); }
+}
